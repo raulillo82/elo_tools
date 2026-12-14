@@ -698,6 +698,20 @@ class WebTest(unittest.TestCase):
         self.assertEqual(person["club"], "Laudio")
         self.assertIsNone(person["password_hash"])
 
+    def test_staging_asks_for_no_password(self):
+        staging = self.staging_setup()
+        self.accounts.set_staging(self.user_id, time.time() + 3600)
+        staging.get(self.staging_path())
+        csrf = re.search(r'name="csrf" content="([^"]+)"', staging.get("/").get_data(as_text=True)).group(1)
+        staging.post("/logout", data={"csrf": csrf})
+        text = staging.get("/login").get_data(as_text=True)
+        self.assertNotIn('type="password"', text)
+        self.assertIn(i18n.text("eu", "staging_login"), text)
+        csrf = re.search(r'name="csrf" content="([^"]+)"', text).group(1)
+        response = staging.post("/login", data={"password": "", "csrf": csrf})
+        self.assertEqual(response.status_code, 200) # Not an error, as it was
+        self.assertEqual(staging.get("/").status_code, 302)
+
     def test_staging_links_back_to_production(self):
         staging = self.staging_setup()
         self.assertNotIn("<a href", re.search(r'<p class="staging">.*?</p>',
