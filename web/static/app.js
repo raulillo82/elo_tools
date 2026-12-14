@@ -548,6 +548,65 @@ function exportTeam() {
   downloadExcel({[name]: team}, `${name.replace(/[^\p{L}\p{N}]+/gu, "-")}.xlsx`);
 }
 
+// What goes in the picture and the text, besides the rows
+function lineup() {
+  const rows = shareRows(team, januaries, MARGIN);
+  const label = $("list-label").dataset;
+  const notes = [label.list];
+  if (rows.some((row) => row.change)) notes.push(label.since);
+  if (rows.some((row) => row.range)) notes.push(t("share_range", {margin: MARGIN}));
+  const ratings = team.map((player) => player.rating ?? null);
+  const warning = orderProblems(ratings, MARGIN).count ? t("share_wrong", {margin: MARGIN}) : null;
+  const words = {noElo: t("no_elo"), newRating: t("new_rating"), inactive: t("inactive")};
+  return {rows, title: teamName(), notes, warning, words};
+}
+
+// A phone opens its share menu, so it goes straight to a chat. A computer
+// downloads the picture, or copies the text to paste it
+const onPhone = () => matchMedia("(pointer: coarse)").matches;
+
+async function shareWith(data, otherwise) {
+  if (onPhone() && navigator.canShare?.(data)) {
+    try {
+      await navigator.share(data);
+    } catch (error) {
+      if (error.name !== "AbortError") alert(t("share_failed")); // AbortError: closed the menu
+    }
+    return;
+  }
+  await otherwise();
+}
+
+async function shareImage() {
+  if (!team.length) return alert(t("team_empty"));
+  const {rows, ...rest} = lineup();
+  const canvas = drawLineup(rows, rest);
+  const blob = await new Promise((done) => canvas.toBlob(done, "image/png"));
+  const name = `${rest.title.replace(/[^\p{L}\p{N}]+/gu, "-")}.png`;
+  const file = new File([blob], name, {type: "image/png"});
+  await shareWith({files: [file]}, () => {
+    const link = element("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = name;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  });
+}
+
+async function shareLineupText() {
+  if (!team.length) return alert(t("team_empty"));
+  const {rows, warning, notes, ...rest} = lineup();
+  const text = shareText(rows, {...rest, notes: warning ? [warning, ...notes] : notes});
+  await shareWith({text}, async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      alert(t("text_copied"));
+    } catch {
+      alert(t("share_failed"));
+    }
+  });
+}
+
 function exportAll() {
   const orders = savedOrders();
   if (!Object.keys(orders).length) return alert(t("no_saved_teams"));
@@ -597,6 +656,8 @@ $("save").addEventListener("click", saveTeam);
 $("export").addEventListener("click", exportOrders);
 $("excel").addEventListener("click", exportTeam);
 $("excel-all").addEventListener("click", exportAll);
+$("share-image").addEventListener("click", shareImage);
+$("share-text").addEventListener("click", shareLineupText);
 $("import").addEventListener("change", importOrders);
 showView();
 matchMedia(NARROW).addEventListener("change", showView); // Turning the phone
