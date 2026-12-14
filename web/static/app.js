@@ -9,6 +9,8 @@ const club = $("list-label").dataset.club;
 const SAVE_KEY = `elo-orders-${userId}`;
 const ENABLED_KEY = `elo-save-${userId}`;
 const DRAFT_KEY = "elo-draft";
+const VIEW_KEY = "elo-view"; // What the list of boards shows, for anyone on this device
+const NARROW = "(max-width: 600px)";
 const MAX_PLAYERS = 30;
 const MARGIN = Number($("list-label").dataset.margin);
 const TEXTS = JSON.parse($("texts").textContent);
@@ -113,6 +115,7 @@ function arrow(text, title, index, step, range) {
   const edge = board < 1 || board > team.length;
   const breaks = range !== null && !edge && (board < range.first || board > range.last);
   const node = button(text, breaks ? `${title}: ${t("breaks_rule")}` : title, () => move(index, step));
+  node.classList.add("move");
   if (edge || breaks) node.classList.add("faded");
   return node;
 }
@@ -145,6 +148,7 @@ function startDrag(event, from) {
   const box = dragged.getBoundingClientRect();
   const grab = event.clientY - box.top;
   const ghost = element("ol", undefined, "ghost");
+  ghost.classList.add(...list.classList); // So it looks like the row
   ghost.setAttribute("aria-hidden", "true");
   ghost.append(dragged.cloneNode(true));
   ghost.style.left = `${box.left}px`;
@@ -219,16 +223,17 @@ function render(wrong = null) {
     grip.setAttribute("aria-hidden", "true");
     grip.addEventListener("pointerdown", (event) => startDrag(event, index));
     row.append(grip, element("span", index + 1, "board"));
-    const who = element("div", player.name, "who");
+    const who = element("div", undefined, "who");
+    const name = element("span", player.name, "name");
+    name.title = player.name; // The whole name, when it's cut
+    who.append(name);
     const details = withChange(element("small", player.rating ?? t("no_elo")), player);
     if (range && range.first < range.last) {
       anyRange = true;
       details.append(" · ", rangeTag(range));
     }
-    const parts = [];
-    if (player.id) parts.push(`ID ${player.id}`);
-    if (player.inactive) parts.push(t("inactive"));
-    details.append(parts.map((part) => ` · ${part}`).join(""));
+    if (player.id) details.append(element("span", ` · ID ${player.id}`, "fide-id"));
+    if (player.inactive) details.append(` · ${t("inactive")}`);
     who.append(details);
     row.append(who);
     const tools = element("div", undefined, "tools");
@@ -244,6 +249,15 @@ function render(wrong = null) {
   $("range-hint").hidden = !anyRange;
   showLiveStatus(problems, wrong !== null);
   showRoster();
+}
+
+// The list keeps a class for each part it hides, and the CSS does the rest
+function showView() {
+  const shown = viewOptions(localStorage.getItem(VIEW_KEY), matchMedia(NARROW).matches);
+  for (const box of $("view").querySelectorAll("input")) {
+    box.checked = shown[box.dataset.part];
+    $("players").classList.toggle(`no-${box.dataset.part}`, !box.checked);
+  }
 }
 
 function buildRoster() {
@@ -584,6 +598,14 @@ $("export").addEventListener("click", exportOrders);
 $("excel").addEventListener("click", exportTeam);
 $("excel-all").addEventListener("click", exportAll);
 $("import").addEventListener("change", importOrders);
+showView();
+matchMedia(NARROW).addEventListener("change", showView); // Turning the phone
+$("view").addEventListener("change", ({target}) => {
+  const chosen = viewOptions(localStorage.getItem(VIEW_KEY), matchMedia(NARROW).matches);
+  chosen[target.dataset.part] = target.checked;
+  localStorage.setItem(VIEW_KEY, JSON.stringify(chosen));
+  showView();
+});
 // Changing the language or the theme reloads the page: keep the team being
 // built. This copy only lasts until the page is back, and it's not the "save" option
 for (const form of document.querySelectorAll(".languages, .themes")) {

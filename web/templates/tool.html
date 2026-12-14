@@ -34,7 +34,15 @@
 </section>
 
 <section class="card">
-  <h2>{{ t('boards') }}</h2>
+  <div class="boards-head">
+    <h2>{{ t('boards') }}</h2>
+    <fieldset id="view">
+      <legend>{{ t('view_show') }}</legend>
+      <label class="check"><input type="checkbox" data-part="arrows"> {{ t('view_arrows') }}</label>
+      <label class="check"><input type="checkbox" data-part="ids"> {{ t('view_ids') }}</label>
+      <label class="check"><input type="checkbox" data-part="names"> {{ t('view_names') }}</label>
+    </fieldset>
+  </div>
   <ol id="players"></ol>
   <p id="empty" class="hint">{{ t('no_players') }}</p>
   <p id="range-hint" class="hint" hidden>{{ t('range_hint', margin=margin) }}</p>
@@ -79,6 +87,7 @@
 <script src="{{ url_for('static', filename='roster_filter.js') }}"></script>
 <script src="{{ url_for('static', filename='board_moves.js') }}"></script>
 <script src="{{ url_for('static', filename='elo_change.js') }}"></script>
+<script src="{{ url_for('static', filename='view_options.js') }}"></script>
 <script src="{{ url_for('static', filename='xlsx.js') }}"></script>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 {% endblock %}
