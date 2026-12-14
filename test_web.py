@@ -792,6 +792,13 @@ class WebTest(unittest.TestCase):
             self.assertIn(f'data-part="{part}"', text)
         self.assertIn("view_options.js", text)
 
+    def test_the_page_has_what_sharing_needs(self):
+        self.join()
+        text = self.client.get("/").get_data(as_text=True)
+        for button in ('id="share-image"', 'id="share-text"', "share.js"):
+            self.assertIn(button, text)
+        self.assertIn(f'data-list="{i18n.text("eu", "list_is", list="2026ko urria")}"', text)
+
     def set_theme(self, code, next_page="/login"):
         return self.client.post("/theme", data={"theme": code, "next": next_page,
                                                 "csrf": self.csrf()})

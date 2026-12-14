@@ -109,6 +109,8 @@ TEXTS = {
     "check": ("Egiaztatu", "Comprobar"),
     "clear": ("Hustu", "Vaciar"),
     "excel": ("Deskargatu Excel", "Descargar Excel"),
+    "share_image": ("Partekatu irudia", "Compartir imagen"),
+    "share_text": ("Partekatu testua", "Compartir texto"),
     "save_toggle": ("Gorde nire ordenak gailu honetan", "Guardar mis órdenes en este dispositivo"),
     "save_hint": ("Nabigatzaile honetan bakarrik gordetzen dira, inoiz ez zerbitzarian: beste "
                   "inork ezin ditu ikusi, eta ez dira zure beste gailuetara pasatzen. Excel "
@@ -184,6 +186,13 @@ BROWSER_TEXTS = {
     "tag_honor": ("Ohorezko Maila", "División de Honor"),
     "tag_primera": ("Lehen Maila", "Primera"),
     "inactive": ("ez-aktiboa", "inactivo"),
+    "share_range": ("↕ {margin} puntuko arauaren arabera jokalari bakoitzak izan ditzakeen taulak.",
+                    "↕ tableros posibles de cada jugador según la regla de los {margin} puntos."),
+    "share_wrong": ("⚠ Ordena honek ez du {margin} puntuko araua betetzen.",
+                    "⚠ Este orden no cumple la regla de los {margin} puntos."),
+    "text_copied": ("Testua kopiatuta. Itsatsi WhatsAppen edo nahi duzun lekuan.",
+                    "Texto copiado. Pégalo en WhatsApp o donde quieras."),
+    "share_failed": ("Ezin izan da partekatu.", "No se ha podido compartir."),
     "live_right": ("✓ Ordena ongi dago ikusita. Sakatu «Egiaztatu» zerrendarekin baieztatzeko.",
                    "✓ El orden parece correcto. Pulsa «Comprobar» para confirmarlo con la lista."),
     "live_wrong": ("⚠ Ordena berrikusi behar da (arazoak: {n}). «Ordenatu ELOaren arabera» "
