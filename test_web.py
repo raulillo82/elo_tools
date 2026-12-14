@@ -771,6 +771,13 @@ class WebTest(unittest.TestCase):
         self.assertIn('data-margin="50"', text)
         self.assertIn(i18n.text("eu", "range_hint", margin=50), text)
 
+    def test_the_list_of_boards_has_its_view_choices(self):
+        self.join()
+        text = self.client.get("/").get_data(as_text=True)
+        for part in ("arrows", "ids", "names"):
+            self.assertIn(f'data-part="{part}"', text)
+        self.assertIn("view_options.js", text)
+
     def set_theme(self, code, next_page="/login"):
         return self.client.post("/theme", data={"theme": code, "next": next_page,
                                                 "csrf": self.csrf()})
