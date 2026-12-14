@@ -26,6 +26,9 @@ TEXTS = {
                     "tresnatik.",
                     "Este acceso no es válido o ha caducado. Entra de nuevo desde la "
                     "herramienta real."),
+    "staging_login": ("Hemen ez dago pasahitzik: sartu benetako tresnatik, «Probak» estekarekin.",
+                      "Aquí no hay contraseña: entra desde la herramienta real, con el enlace "
+                      "«Pruebas»."),
     "staging_until": ("Probetan: {date} arte", "En pruebas hasta el {date}"),
     "staging_give": ("Eman probetarako sarbidea", "Dar acceso a pruebas"),
     "staging_remove": ("Kendu probetarako sarbidea", "Quitar acceso a pruebas"),

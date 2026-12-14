@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% block content %}
-{% if known %}
+{% if is_staging %}
+<h1>{{ t('staging') }}</h1>
+<p>{{ t('staging_login') }}</p>
+{% if production_url %}<p><a class="button" href="{{ production_url }}">{{ t('staging_back') }}</a></p>{% endif %}
+{% elif known %}
 <h1>{{ t('hello', name=known['name']) }}</h1>
 <form method="post" class="card">
   <input type="hidden" name="csrf" value="{{ csrf }}">

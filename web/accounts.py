@@ -138,11 +138,13 @@ class Accounts:
     def login(self, device_token, password):
         '''
         Returns the user if the device and the password are right, or None.
-        Unknown devices also check a hash, to take the same time
+        Unknown devices, and users without a password like those of staging,
+        also check a hash, to take the same time
         '''
         user = self.user_of_device(device_token)
-        stored = user["password_hash"] if user else DUMMY_HASH
-        return user if check_password_hash(stored, password) and user else None
+        stored = user["password_hash"] if user else None
+        right = check_password_hash(stored or DUMMY_HASH, password)
+        return user if right and stored else None
 
     def set_staging(self, user_id, until):
         '''
